@@ -1,0 +1,28 @@
+name: Daily Trending
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 9:00 AM UTC+8 daily
+  workflow_dispatch: {}
+
+env:
+  TRENDING_PERIOD: daily
+  TRENDING_LANGUAGES: ''
+  REPO_COUNT: '10'
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npx tsx src/index.ts
+        env:
+          WECHAT_WEBHOOK_URL: ${{ secrets.WECHAT_WEBHOOK_URL }}
